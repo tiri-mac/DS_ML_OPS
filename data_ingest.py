@@ -27,8 +27,8 @@ import pandas as pd
 # Defined abstract class
 class DataIngestor(ABC):
     @abstractmethod
-    def ingest(self, file_path:str) -> pd.DataFrame
-    pass
+    def ingest(self, file_path:str) -> pd.DataFrame:
+        pass
 
 # Implement Zip file ingest class
 class ZipDataIngestor(DataIngestor):
@@ -44,7 +44,7 @@ class ZipDataIngestor(DataIngestor):
 
         # Find extracted csv file
         extracted_files = os.listdir('extracted_data')
-        csv_files = (f for f in extracted_files if f.endswith('.csv'))
+        csv_files = [f for f in extracted_files if f.endswith('.csv')]
 
         # Handle extracted csv file errors of no csv files or duplicates.
         if len(csv_files) == 0:
@@ -55,7 +55,16 @@ class ZipDataIngestor(DataIngestor):
         # Read csv and return dataframe
         csv_file_path = os.path.join('extracted_data', csv_files[0])
         return pd.read_csv(csv_file_path)
+        
+# Implement Zip file ingest class
+class CSVDataIngestor(DataIngestor):
+    def ingest(self, file_path: str) -> pd.DataFrame:
 
+        # ensure file extension is zip
+        if not file_path.endswith('.csv'):
+            raise ValueError('The file selected is not a csv file')
+
+        return pd.read_csv(file_path)
 
 # %%
 # Create DataIngestor
@@ -75,13 +84,13 @@ class DataIngestFactory:
 # %%
 if __name__ == "__main__":
     # File path
-    file_path = input()
+    file_path = input().strip()
 
     # determine file extension
     file_extension = os.path.splittext(file_path)[1]
 
     # Select correct data ingestor
-    data_ingestor - DataIngestFactory.get_data_ingestor(file_extension)
+    data_ingestor = DataIngestFactory.get_data_ingestor(file_extension)
 
     # Ingest data and load dataframe
     df = data_ingestor.ingest(file_path)
